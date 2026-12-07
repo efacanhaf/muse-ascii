@@ -13,6 +13,26 @@ avatar's own clips.
 
 No AI in the loop and no cloud: everything runs on your computer and your gadget.
 
+![A Muse avatar and its ASCII version on the gadget](docs/images/hero.webp)
+
+## Preview
+
+The dashboard: your gadget's setup on the left, every cell size side by side, animated and
+drawn exactly as the gadget will, with the gadget's own buttons and ring over it.
+
+![The muse-ascii dashboard](docs/images/dashboard.jpg)
+
+Cell sizes, from chunky to fine:
+
+![Cell sizes 6 to 2 px](docs/images/sizes.png)
+
+Styles and colours:
+
+![Styles: passthru, classic, blocks, halftone, binary; colours: original, matrix, amber](docs/images/styles.png)
+
+No gadget yet? `muse-ascii serve` opens with a demo avatar, so you can try every look first.
+The pictures here are made from it (`python docs/make_images.py`).
+
 > Independent community project. Not affiliated with or endorsed by Meta. "Muse" is a
 > trademark of its owner.
 

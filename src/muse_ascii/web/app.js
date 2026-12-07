@@ -155,10 +155,12 @@ async function exportAvatar() {
 async function loadAvatars(select) {
   state.avatars = await api("/api/avatars");
   const sel = $("#avatar");
-  sel.innerHTML = state.avatars.map((a) => `<option value="${a.revision}">${a.revision.slice(0, 12)} · ${a.kinds.join(", ")}</option>`).join("")
+  sel.innerHTML = state.avatars.map((a) => `<option value="${a.revision}">${a.demo ? "Demo avatar" :
+    `Your avatar · ${a.revision.slice(0, 8)}`} · ${a.kinds.join(", ")}</option>`).join("")
     || `<option value="">no export yet: export from the gadget</option>`;
   if (select) sel.value = select;
   state.avatar = sel.value || null;
+  $("#demo-note").hidden = state.avatar !== "demo";
   showOriginal();
   rebuild();
 }
@@ -304,7 +306,7 @@ async function init() {
   };
   $("#fps").onchange = (e) => { state.fps = +e.target.value; rebuild(); };
   $("#brightness").oninput = (e) => { state.brightness = +e.target.value; };
-  $("#avatar").onchange = (e) => { state.avatar = e.target.value; showOriginal(); rebuild(); };
+  $("#avatar").onchange = (e) => { state.avatar = e.target.value; $("#demo-note").hidden = state.avatar !== "demo"; showOriginal(); rebuild(); };
   seg("#clip", (v) => { state.clip = +v; showOriginal(); });
   seg("#zoom", (v) => { state.zoom = +v; rebuild(); });
   $("#scan").onclick = scan;

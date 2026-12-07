@@ -77,8 +77,11 @@ def avatars() -> list[dict]:
 
 @app.get("/api/avatars/{revision}/{kind}.mp4")
 def avatar_clip(revision: str, kind: str):
-    f = store.clips_root() / revision / f"{kind}.mp4"
-    if not f.resolve().is_relative_to(store.clips_root().resolve()) or not f.exists():
+    try:
+        f = store.avatar_dir(revision) / f"{kind}.mp4"
+    except KeyError:
+        raise HTTPException(404) from None
+    if not f.exists():
         raise HTTPException(404)
     return FileResponse(f, media_type="video/mp4")
 
@@ -86,10 +89,15 @@ def avatar_clip(revision: str, kind: str):
 @app.get("/api/avatars/{revision}/{kind}.png")
 def avatar_still(revision: str, kind: str):
     """The clip's middle frame (the gadget's MP4s are raw H.264 streams browsers won't play)."""
-    f = store.clips_root() / revision / f"{kind}.mp4"
-    if not f.resolve().is_relative_to(store.clips_root().resolve()) or not f.exists():
+    try:
+        f = store.avatar_dir(revision) / f"{kind}.mp4"
+    except KeyError:
+        raise HTTPException(404) from None
+    if not f.exists():
         raise HTTPException(404)
-    png = f.with_suffix(".png")
+    stills = store.home() / "stills"
+    stills.mkdir(exist_ok=True)
+    png = stills / f"{revision}-{kind}.png"
     if not png.exists():
         from .clips import load_clip
         frames, _ = load_clip(f, 4)
@@ -104,7 +112,11 @@ def start_export(body: ExportIn) -> dict:
 
 @app.post("/api/packs")
 def start_build(body: BuildIn) -> dict:
-    if not (store.clips_root() / body.avatar / "manifest.json").exists():
+    try:
+        known = (store.avatar_dir(body.avatar) / "manifest.json").exists()
+    except KeyError:
+        known = False
+    if not known:
         raise HTTPException(404, "no such avatar export")
     if body.style not in STYLES or body.palette not in PALETTES:
         raise HTTPException(400, "unknown style or palette")

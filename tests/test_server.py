@@ -86,3 +86,13 @@ def test_setup_with_a_blank_board(client, monkeypatch):
 def test_hud_layout_matches_the_gadget():
     r = subprocess.run(["node", "tests/js/hud.test.mjs"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_demo_avatar_is_listed_and_builds(client):
+    avs = client.get("/api/avatars").json()
+    assert avs[-1]["revision"] == "demo" and avs[-1]["demo"]
+    assert client.get("/api/avatars/demo/idle.png").status_code == 200
+    job = wait(client, client.post("/api/packs", json={"avatar": "demo", "board": "s3-18",
+                                                        "levels": [{"cell": 6, "fps": 2, "working": False}]}).json())
+    assert job["state"] == "done", job
+    assert client.get("/api/avatars/../../etc/idle.mp4").status_code == 404

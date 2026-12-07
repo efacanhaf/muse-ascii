@@ -37,7 +37,7 @@ def do_build(revision: str, spec: BuildSpec, progress=_quiet, check: bool = True
     board, for the dashboard's preview; flashing refuses it."""
     out = pack_path(revision, spec)
     if not out.exists():
-        data = build(store.clips_root() / revision, board_by_id(spec.board), spec, progress, check)
+        data = build(store.avatar_dir(revision), board_by_id(spec.board), spec, progress, check)
         tmp = out.with_suffix(".tmp")
         tmp.write_bytes(data)
         tmp.replace(out)
