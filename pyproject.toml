@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muse-ascii"
+version = "0.1.0"
+description = "Your Muse avatar as colour ASCII art on a Muse Gadget: export, convert, preview, flash."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pillow>=10",
+    "imageio>=2.31",
+    "imageio-ffmpeg>=0.4.9",
+    "pyserial>=3.5",
+    "esptool>=5.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+muse-ascii = "muse_ascii.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+muse_ascii = ["boards.json", "web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>muse-ascii</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">▪▫+|·</span> muse-ascii</div>
+    <div id="device-pill" class="pill">looking for a gadget…</div>
+  </header>
+
+  <main>
+    <aside>
+      <section>
+        <h2>Gadget</h2>
+        <ol id="steps" class="steps"></ol>
+        <div id="setup-panel"></div>
+        <div id="device" class="muted"></div>
+        <div class="row">
+          <button id="scan">Scan USB</button>
+          <button id="export" class="primary">Export avatar</button>
+        </div>
+        <details class="token">
+          <summary>SDK token</summary>
+          <p class="muted small">From gadgets.muse.ai › Account › SDK tokens. Sent over USB to the gadget only; never saved here.</p>
+          <div class="row"><input id="token" type="password" placeholder="mgst_…" autocomplete="off"><button id="token-save">Save</button></div>
+        </details>
+      </section>
+
+      <section>
+        <h2>Avatar</h2>
+        <select id="avatar"></select>
+        <img id="original" alt="the avatar clip">
+      </section>
+
+      <section>
+        <h2>Board</h2>
+        <select id="board"></select>
+        <div id="board-note" class="muted small"></div>
+      </section>
+
+      <section>
+        <h2>Look</h2>
+        <label>Clip
+          <span class="seg" id="clip">
+            <button data-v="0" class="on">idle</button><button data-v="1">working</button>
+          </span>
+        </label>
+        <label>Style <select id="style"></select></label>
+        <div id="style-note" class="muted small" style="margin:-6px 0 12px"></div>
+        <label>Colour <select id="palette"></select></label>
+        <label>Cell sizes
+          <span class="chips" id="cells"></span>
+        </label>
+        <label>Frames per second
+          <select id="fps"><option>24</option><option>12</option><option>8</option><option>6</option><option>4</option><option>2</option></select>
+        </label>
+        <label>Brightness <input id="brightness" type="range" min="0.4" max="1.4" step="0.05" value="1"></label>
+        <label class="check"><input type="checkbox" id="hud-show" checked> Show the gadget's UI over the preview</label>
+        <label>Zoom
+          <span class="seg" id="zoom"><button data-v="1" class="on">1×</button><button data-v="2">2×</button></span>
+        </label>
+      </section>
+    </aside>
+
+    <section id="previews"></section>
+  </main>
+
+  <div id="toast" hidden><div class="msg"></div><div class="bar"><i></i></div></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

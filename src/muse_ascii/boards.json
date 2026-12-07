@@ -1,0 +1,147 @@
+{
+  "note": "Avatar canvas = the progress ring's inner circle on the Wi-Fi Muse layout with the companion firmware's ring patch: 2 * (min(width, height) / 2 - 10). 'firmware' is the SDK's tools/muse/board.sh name. 'verified' boards were checked on hardware. 'talk'/'aux': where the SDK puts the mic and power icons (the board file's talk_hint/aux_hint: LVGL align, x, y); the dashboard draws the rest of the UI with muse_ui.c's own rules.",
+  "boards": [
+    {
+      "id": "s3-18",
+      "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8",
+      "screen": [
+        368,
+        448
+      ],
+      "round": false,
+      "mask": "circle",
+      "slot_bytes": 4194304,
+      "verified": true,
+      "talk": [
+        "RIGHT_MID",
+        -10,
+        -124
+      ],
+      "aux": [
+        "RIGHT_MID",
+        -10,
+        126
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C",
+      "screen": [
+        466,
+        466
+      ],
+      "round": true,
+      "mask": "circle",
+      "slot_bytes": 4194304,
+      "verified": false,
+      "talk": [
+        "CENTER",
+        153,
+        -129
+      ],
+      "aux": [
+        "CENTER",
+        153,
+        129
+      ]
+    },
+    {
+      "id": "s3-206",
+      "name": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+      "screen": [
+        410,
+        502
+      ],
+      "round": false,
+      "mask": "circle",
+      "slot_bytes": 4194304,
+      "verified": false,
+      "talk": [
+        "RIGHT_MID",
+        -10,
+        -140
+      ],
+      "aux": [
+        "RIGHT_MID",
+        -10,
+        140
+      ]
+    },
+    {
+      "id": "s3-216",
+      "name": "Waveshare ESP32-S3-Touch-AMOLED-2.16",
+      "screen": [
+        480,
+        480
+      ],
+      "round": false,
+      "mask": "circle",
+      "slot_bytes": 4194304,
+      "verified": false,
+      "talk": [
+        "TOP_MID",
+        113,
+        6
+      ],
+      "aux": [
+        "TOP_MID",
+        -113,
+        6
+      ]
+    },
+    {
+      "id": "143c",
+      "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43C",
+      "screen": [
+        466,
+        466
+      ],
+      "round": true,
+      "mask": "circle",
+      "slot_bytes": 4063232,
+      "verified": false,
+      "talk": [
+        "CENTER",
+        153,
+        -129
+      ],
+      "aux": null
+    },
+    {
+      "id": "185c",
+      "name": "Waveshare ESP32-S3-Touch-LCD-1.85C",
+      "screen": [
+        360,
+        360
+      ],
+      "round": true,
+      "mask": "circle",
+      "slot_bytes": 4194304,
+      "verified": false,
+      "talk": [
+        "TOP_LEFT",
+        20,
+        16
+      ],
+      "aux": null
+    },
+    {
+      "id": "146",
+      "name": "Waveshare ESP32-S3-Touch-LCD-1.46",
+      "screen": [
+        412,
+        412
+      ],
+      "round": true,
+      "mask": "circle",
+      "slot_bytes": 4194304,
+      "verified": false,
+      "talk": [
+        "TOP_LEFT",
+        20,
+        16
+      ],
+      "aux": null
+    }
+  ]
+}
