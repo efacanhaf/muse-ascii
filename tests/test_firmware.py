@@ -68,3 +68,27 @@ def test_firmware_dir_missing_board(tmp_path, monkeypatch):
     monkeypatch.setattr(firmware, "latest_release", lambda: {"tag": "v9", "assets": {}})
     with pytest.raises(firmware.FlashError):
         firmware.firmware_dir(board_by_id("s3-18"))
+
+
+def test_install_puts_back_the_last_pack(tmp_path, monkeypatch):
+    from muse_ascii import partitions as T
+    from muse_ascii import service, store
+    monkeypatch.setenv("MUSE_ASCII_HOME", str(tmp_path / "home"))
+    fw = tmp_path / "fw"
+    (fw / "partition_table").mkdir(parents=True)
+    (fw / "partition_table" / "partition-table.bin").write_bytes(T.build_table([
+        T.Partition("ota_0", 0, 0x10, 0x20000, 0x400000), T.Partition("ota_1", 0, 0x11, 0x420000, 0x400000)]))
+    (store.packs_root() / "k1.bin").write_bytes(b"ASCP" + bytes(60))
+    store.remember_pack("AA:BB:CC:DD:EE:FF", "k1")
+    calls = []
+    monkeypatch.setattr(firmware, "identify", lambda port: firmware.parse_chip(FLASH_ID, port))
+    monkeypatch.setattr(firmware, "firmware_dir", lambda board, progress=None: fw)
+    monkeypatch.setattr(firmware, "wait_for_firmware", lambda port: device.DeviceInfo(port, None))
+
+    def fake_esptool(args, *a, **k):
+        calls.append(args)
+        return "Hash of data verified.\n" * 5
+    monkeypatch.setattr(firmware, "esptool", fake_esptool)
+    out = service.do_install("COM7", "s3-18", erase=True)
+    write = calls[-1]
+    assert out["pack"] and "0x420000" in write and write.index("@flash_args") < write.index("0x420000")

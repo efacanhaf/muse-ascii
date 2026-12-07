@@ -157,6 +157,14 @@ def describe(port: str, serial_number: str | None = None) -> DeviceInfo:
     return info
 
 
+def port_mac(port: str) -> str | None:
+    """The USB serial number behind a port: on the ESP32-S3's own USB, its MAC."""
+    for p in candidate_ports():
+        if p.device == port:
+            return p.serial_number
+    return None
+
+
 def find_devices() -> list[DeviceInfo]:
     return [describe(p.device, p.serial_number) for p in candidate_ports()]
 

@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 import subprocess
 import time
 import urllib.error
@@ -22,6 +23,7 @@ from typing import Callable
 from . import device, store
 from .boards import Board
 from .flash import BAUD, FlashError, esptool
+from .partitions import find_ota1, parse_partitions
 
 FIRMWARE_REPO = os.environ.get("MUSE_ASCII_FIRMWARE_REPO", "efacanhaf/muse-ascii-firmware")
 MIN_FLASH_MB = 16
@@ -151,27 +153,46 @@ def wait_for_firmware(port: str, timeout: float = 45.0) -> device.DeviceInfo:
     raise FlashError(f"the board didn't come up with the firmware: {last}")
 
 
-def install(port: str, board: Board, erase: bool, progress: Progress = _quiet) -> dict:
+def install(port: str, board: Board, erase: bool, progress: Progress = _quiet,
+            pack_for: Callable[[str | None], bytes | None] | None = None) -> dict:
     """Writes the board's muse-ascii firmware. erase=True wipes the whole flash first (needed
-    when the board ran other firmware; also forgets any pairing, Wi-Fi and token)."""
+    when the board ran other firmware; also forgets any pairing, Wi-Fi and token).
+
+    pack_for(mac) may return an avatar pack: it is written to ota_1 in the same pass, so the
+    avatar is there at the first boot (an erase would otherwise leave the gadget without one)."""
     progress("checking the chip", 0.01)
     chip = identify(port)
     bad = chip.problems()
     if bad:
         raise FlashError("; ".join(bad))
     fw = firmware_dir(board, progress)
+    pack = pack_for(chip.mac) if pack_for else None
+    extra: list[str] = []
+    tmp = None
+    if pack:
+        slot = find_ota1(parse_partitions((fw / "partition_table" / "partition-table.bin").read_bytes()))
+        if len(pack) > slot.size:
+            raise FlashError(f"the saved pack is {len(pack)} bytes; this firmware's ota_1 holds {slot.size}")
+        tmp = tempfile.NamedTemporaryFile(suffix=".bin", delete=False)
+        tmp.write(pack)
+        tmp.close()
+        extra = [hex(slot.offset), tmp.name]
     if erase:
         progress("erasing the flash", 0.15)
         esptool(["-p", port, "-b", BAUD, "--before", "default-reset", "--after", "no-reset", "erase-flash"])
     progress("writing the firmware", 0.25)
-    log = esptool(["-p", port, "-b", BAUD, "--before", "default-reset", "--after", "hard-reset",
-                   "write-flash", "@flash_args"], progress, 0.25, 0.65, cwd=fw)
-    if log.count("Hash of data verified") < 3:
+    try:
+        log = esptool(["-p", port, "-b", BAUD, "--before", "default-reset", "--after", "hard-reset",
+                       "write-flash", "@flash_args", *extra], progress, 0.25, 0.65, cwd=fw)
+    finally:
+        if tmp:
+            os.unlink(tmp.name)
+    if log.count("Hash of data verified") < 3 + (1 if pack else 0):
         raise FlashError("esptool didn't verify every region")
     progress("waiting for the board to start", 0.92)
     info = wait_for_firmware(port)
     progress("firmware installed", 1.0)
-    return {"chip": chip.to_json(), "firmware": fw.parent.name, "device": info.to_json()}
+    return {"chip": chip.to_json(), "firmware": fw.parent.name, "device": info.to_json(), "pack": bool(pack)}
 
 
 def set_token(port: str, token: str) -> None:

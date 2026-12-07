@@ -48,7 +48,22 @@ def do_flash(key: str, port: str | None = None, progress=_quiet) -> dict:
     data = (store.packs_root() / f"{key}.bin").read_bytes()
     info = device.pick_device(port)
     slot = flash.flash_pack(info.port, data, progress)
+    store.remember_pack(device.port_mac(info.port), key)
     return {"port": info.port, "offset": slot.offset, "bytes": len(data)}
+
+
+def do_install(port: str, board_id: str, erase: bool, progress=_quiet, pack_key: str | None = None) -> dict:
+    """Installs the firmware and puts back the avatar this gadget had (or `pack_key`)."""
+    from . import firmware
+
+    def pack_for(mac):
+        key = pack_key or store.last_pack(mac)
+        if not key:
+            return None
+        store.remember_pack(mac, key)
+        return (store.packs_root() / f"{key}.bin").read_bytes()
+
+    return firmware.install(port, board_by_id(board_id), erase, progress, pack_for)
 
 
 def can_export(port: str) -> bool | None:

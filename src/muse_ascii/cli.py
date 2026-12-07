@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     p.add_argument("--erase", action="store_true",
                    help="wipe the whole flash first: needed when the board ran other firmware; forgets pairing and Wi-Fi")
     p.add_argument("--yes", action="store_true", help="don't ask before erasing")
+    p.add_argument("--pack", help="avatar pack to write with it (default: the one this gadget last had)")
     p = sub.add_parser("token", help="store your SDK token (gadgets.muse.ai > Account > SDK tokens) on the gadget")
     p.add_argument("--port")
     p = sub.add_parser("flash", help="write a built pack to the gadget")
@@ -97,7 +98,7 @@ def main(argv=None) -> int:
             if a.erase and not a.yes and input(
                     f"Erase ALL of {a.port}'s flash (other firmware, pairing, Wi-Fi)? [y/N] ").strip().lstrip("\ufeff").lower() != "y":
                 return 1
-            print(json.dumps(firmware.install(a.port, board, a.erase, bar)))
+            print(json.dumps(service.do_install(a.port, board.id, a.erase, bar, a.pack)))
         elif a.cmd == "token":
             import getpass
             import os

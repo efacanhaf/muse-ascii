@@ -51,6 +51,33 @@ def avatar_dir(revision: str) -> Path:
     return d
 
 
+def _gadgets_file() -> Path:
+    return home() / "gadgets.json"
+
+
+def _norm_mac(mac: str) -> str:
+    return mac.lower().replace("-", ":").strip()
+
+
+def remember_pack(mac: str | None, key: str) -> None:
+    """Notes the pack last written to a gadget, so a reinstall can put it back."""
+    if not mac:
+        return
+    f = _gadgets_file()
+    data = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    data.setdefault(_norm_mac(mac), {})["pack"] = key
+    f.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def last_pack(mac: str | None) -> str | None:
+    """The pack last written to this gadget, if it is still in the cache."""
+    f = _gadgets_file()
+    if not mac or not f.exists():
+        return None
+    key = json.loads(f.read_text(encoding="utf-8")).get(_norm_mac(mac), {}).get("pack")
+    return key if key and (packs_root() / f"{key}.bin").exists() else None
+
+
 def avatars() -> list[dict]:
     """Exported avatars, newest first (revision, clip kinds, export time), then the demo."""
     out = []

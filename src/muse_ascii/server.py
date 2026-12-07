@@ -178,8 +178,8 @@ def start_identify(body: PortIn) -> dict:
 
 @app.post("/api/install")
 def start_install(body: InstallIn) -> dict:
-    board = board_by_id(body.board)
-    return jobs.start("install", lambda p: firmware.install(body.port, board, body.erase, p), serial=True).to_json()
+    board_by_id(body.board)
+    return jobs.start("install", lambda p: service.do_install(body.port, body.board, body.erase, p), serial=True).to_json()
 
 
 @app.post("/api/token")
